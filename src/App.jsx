@@ -14,8 +14,8 @@ export default function App() {
       </main>
       <footer className="page__footer">
         Data from{' '}
-        <a href="https://api.escuelajs.co/api/v1/products" target="_blank" rel="noreferrer">
-          api.escuelajs.co
+        <a href="https://dummyjson.com/docs/products" target="_blank" rel="noreferrer">
+          dummyjson.com
         </a>
       </footer>
     </div>
