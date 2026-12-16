@@ -2,7 +2,7 @@
 
 A small Vite + React app built around a custom hook, `useFetch`, that fetches JSON from a URL and hands the component back three things: `data`, `loading` and `error`.
 
-The demo component, `ProductList`, calls the hook on `https://api.escuelajs.co/api/v1/products` and renders a responsive grid of product cards (image, title, price), with a loading skeleton and an error state that offers a retry.
+The demo component, `ProductList`, calls the hook on `https://dummyjson.com/products?limit=30` and renders a responsive grid of product cards (image, title, price), with a loading skeleton and an error state that offers a retry.
 
 ## Run it
 
@@ -47,5 +47,7 @@ const { data, loading, error, retry } = useFetch(url);
 **Images and missing data are handled.** The API returns `images` as an array, and some entries are dead links. The card takes the first absolute URL, falls back to a hatched "No image" tile when there is none, and swaps to that tile if the image fails to load, so the grid never collapses. A missing title or a non-numeric price gets a readable fallback instead of "undefined".
 
 **Styling.** Plain CSS with custom properties, `grid-template-columns: repeat(auto-fill, minmax(...))` for the responsive grid (two columns at phone width, more as it widens), and a `prefers-reduced-motion` guard on the skeleton shimmer. No UI library, so there is nothing between the hook and the page.
+
+**On the API endpoint.** The brief's example endpoint, `https://api.escuelajs.co/api/v1/products` (Platzi Fake Store), has been down since 18 November 2026 - the hostname no longer resolves, so `fetch` rejects with "Failed to fetch" before any HTTP status comes back. The hook is unchanged and takes any URL; the demo points at `dummyjson.com/products`, which returns the same fields the brief describes (`title`, `price`, `images[]`). The component accepts either a bare array or an envelope like `{ products: [...] }`, so swapping the URL back is a one-line change.
 
 **What I would add next.** Caching or de-duplicating identical requests, a request timeout via `AbortSignal.timeout`, optimistic retry with backoff, pagination or a search box over the product list, and tests with Vitest + MSW covering the success, error and abort paths.
