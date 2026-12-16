@@ -2,7 +2,7 @@ import { useState } from 'react';
 import useFetch from '../hooks/useFetch.js';
 import './ProductList.css';
 
-const PRODUCTS_URL = 'https://api.escuelajs.co/api/v1/products';
+const PRODUCTS_URL = 'https://dummyjson.com/products?limit=30';
 const SKELETON_COUNT = 8;
 
 const priceFormatter = new Intl.NumberFormat('en-US', {
@@ -10,10 +10,11 @@ const priceFormatter = new Intl.NumberFormat('en-US', {
   currency: 'USD',
 });
 
-/** The API returns `images` as an array; pick the first usable absolute URL. */
-function firstImage(images) {
-  if (!Array.isArray(images)) return null;
-  return images.find((image) => typeof image === 'string' && image.startsWith('http')) ?? null;
+/** Products come with `images[]` (some endpoints use a single `image`/`thumbnail`). */
+function imageFor(product) {
+  const candidates = Array.isArray(product.images) ? product.images : [];
+  const all = [...candidates, product.thumbnail, product.image];
+  return all.find((image) => typeof image === 'string' && image.startsWith('http')) ?? null;
 }
 
 function ProductImage({ src, alt }) {
@@ -44,7 +45,7 @@ function ProductCard({ product }) {
 
   return (
     <li className="product-card">
-      <ProductImage src={firstImage(product.images)} alt={title} />
+      <ProductImage src={imageFor(product)} alt={title} />
       <div className="product-card__body">
         <h2 className="product-card__title">{title}</h2>
         <p className="product-card__price">
@@ -78,7 +79,8 @@ function LoadingGrid() {
 
 export default function ProductList() {
   const { data, loading, error, retry } = useFetch(PRODUCTS_URL);
-  const products = Array.isArray(data) ? data : [];
+  // Accept a bare array or an envelope like { products: [...] }.
+  const products = Array.isArray(data) ? data : Array.isArray(data?.products) ? data.products : [];
 
   return (
     <section className="products" aria-busy={loading}>
